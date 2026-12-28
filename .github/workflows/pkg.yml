@@ -1,1 +1,23 @@
-
+name: PKG
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      OO_PS4_TOOLCHAIN: /opt/OpenOrbis/PS4Toolchain
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          wget http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2_amd64.deb
+          sudo dpkg -i libssl1.1_*.deb
+          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz | sudo tar xz -C /opt
+      - run: |
+          mkdir -p sce_sys/about sce_module
+          make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpeedCars-pkg
+          path: "*.pkg"
